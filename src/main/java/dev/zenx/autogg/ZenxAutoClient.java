@@ -16,6 +16,8 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.Identifier;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import org.lwjgl.glfw.GLFW;
 
 import java.nio.file.Path;
@@ -41,7 +43,7 @@ public class ZenxAutoClient implements ClientModInitializer {
 
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.zenx_autogg_autosound.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_V,
-                "category.zenx_autogg_autosound"));
+                KeyBinding.Category.create(Identifier.of(MOD_ID, "main"))));
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
             dispatcher.register(ClientCommandManager.literal("zenx")
@@ -55,9 +57,9 @@ public class ZenxAutoClient implements ClientModInitializer {
                         ctx.getSource().sendFeedback(Text.literal("§cZENX AutoGG: OFF")); return 1;
                     }))
                     .then(ClientCommandManager.literal("message")
-                        .then(ClientCommandManager.argument("text", net.minecraft.command.argument.StringArgumentType.greedyString())
+                        .then(ClientCommandManager.argument("text", StringArgumentType.greedyString())
                             .executes(ctx -> {
-                                CONFIG.ggMessage = net.minecraft.command.argument.StringArgumentType.getString(ctx, "text").trim();
+                                CONFIG.ggMessage = StringArgumentType.getString(ctx, "text").trim();
                                 saveConfig();
                                 ctx.getSource().sendFeedback(Text.literal("§dZENX GG message set: §f" + CONFIG.ggMessage)); return 1;
                             }))))
@@ -99,7 +101,7 @@ public class ZenxAutoClient implements ClientModInitializer {
 
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
             MinecraftClient client = MinecraftClient.getInstance();
-            if (world.isClient && CONFIG.autoSound && player == client.player
+            if (world.isClient() && CONFIG.autoSound && player == client.player
                     && !player.isSpectator() && entity instanceof LivingEntity livingTarget) {
                 pendingHitTarget = livingTarget;
                 initialHurtTime = livingTarget.hurtTime;
