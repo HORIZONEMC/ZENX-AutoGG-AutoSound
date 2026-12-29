@@ -8,7 +8,7 @@ Press **V** to open the combined two-panel ZENX menu:
 - Right panel: AutoSound toggle and sound pitch controls.
 - Settings are saved in `config/zenx-autogg-autosound.properties`.
 
-Commands are also available:
+Commands:
 - `/zenx autogg on` / `/zenx autogg off`
 - `/zenx autogg message <text>`
 - `/zenx autosound on` / `/zenx autosound off`
@@ -16,14 +16,14 @@ Commands are also available:
 
 ## Current prototype
 - AutoGG watches configured server game-message keywords and sends one configurable `gg` per connection.
-- AutoSound plays a quiet local cue when the attack key is pressed while an entity is targeted. This is an attack cue, not proof that a hit registered.
+- AutoSound records the target when an entity attack is attempted, then waits briefly for client-side hurt-time or health feedback before playing the local hit-confirm sound.
 - Sound is local to this client and is not broadcast to other players.
 
 ## Cape keybind
-ZENX Capes no longer uses V. Open its gallery with `/zenxcapes gallery`.
+ZENX Capes uses `/zenxcapes gallery`; it no longer registers V.
 
 ## Important
-AutoGG detection is keyword-based and server-specific. Edit `endKeywords` in the config file for your server's match-end messages. The mod does not modify server rules or files.
+AutoGG detection is keyword-based and server-specific. Edit `endKeywords` in the config file for your server's match-end messages. Client-side hit confirmation is based on the target's damage feedback and may vary with server latency or custom server mechanics. The mod does not modify server rules or files.
 
 ## Build
 Run `gradle build` with JDK 21.
