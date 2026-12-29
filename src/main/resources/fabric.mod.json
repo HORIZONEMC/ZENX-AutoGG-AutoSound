@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "zenx_autogg_autosound",
+  "version": "${version}",
+  "name": "ZENX AutoGG + AutoSound",
+  "description": "Lightweight client-side AutoGG and local attack sound cue for Minecraft 1.21.11.",
+  "authors": ["HORIZONEMC"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.zenx.autogg.ZenxAutoClient"] },
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
