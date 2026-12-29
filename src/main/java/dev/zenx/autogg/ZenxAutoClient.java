@@ -82,8 +82,12 @@ public class ZenxAutoClient implements ClientModInitializer {
         );
 
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-            if (!CONFIG.autoGg || GG_SENT.get()) return;
             String line = message.getString().toLowerCase();
+            if (CONFIG.startKeywords().stream().anyMatch(line::contains)) {
+                GG_SENT.set(false);
+                return;
+            }
+            if (!CONFIG.autoGg || GG_SENT.get()) return;
             if (CONFIG.keywords().stream().anyMatch(line::contains)) {
                 MinecraftClient client = MinecraftClient.getInstance();
                 if (client.player != null && client.getNetworkHandler() != null && !CONFIG.ggMessage.isBlank()) {
@@ -106,7 +110,7 @@ public class ZenxAutoClient implements ClientModInitializer {
                 pendingHitTarget = livingTarget;
                 initialHurtTime = livingTarget.hurtTime;
                 initialHealth = livingTarget.getHealth();
-                pendingHitTicks = 8;
+                pendingHitTicks = 20;
             }
             return ActionResult.PASS;
         });
