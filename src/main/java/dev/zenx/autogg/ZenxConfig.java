@@ -12,10 +12,16 @@ public final class ZenxConfig {
     public boolean autoSound = true;
     public String ggMessage = "gg";
     public String endKeywords = "won the game,game over,victory,you win";
+    public String matchStartKeywords = "starting in,game starts,match started,round started,prepare to fight";
     public float soundPitch = 1.6f;
 
     public List<String> keywords() {
         return Arrays.stream(endKeywords.split(","))
+                .map(String::trim).filter(s -> !s.isEmpty()).map(String::toLowerCase).toList();
+    }
+
+    public List<String> startKeywords() {
+        return Arrays.stream(matchStartKeywords.split(","))
                 .map(String::trim).filter(s -> !s.isEmpty()).map(String::toLowerCase).toList();
     }
 
@@ -28,6 +34,7 @@ public final class ZenxConfig {
             autoSound = Boolean.parseBoolean(p.getProperty("autoSound", "true"));
             ggMessage = p.getProperty("ggMessage", "gg");
             endKeywords = p.getProperty("endKeywords", "won the game,game over,victory,you win");
+            matchStartKeywords = p.getProperty("matchStartKeywords", "starting in,game starts,match started,round started,prepare to fight");
             soundPitch = Math.max(0.5f, Math.min(2.0f, Float.parseFloat(p.getProperty("soundPitch", "1.6"))));
         } catch (IOException | NumberFormatException e) {
             ZenxAutoClient.LOGGER.error("Could not load ZENX config", e);
@@ -40,6 +47,7 @@ public final class ZenxConfig {
         p.setProperty("autoSound", Boolean.toString(autoSound));
         p.setProperty("ggMessage", ggMessage);
         p.setProperty("endKeywords", endKeywords);
+        p.setProperty("matchStartKeywords", matchStartKeywords);
         p.setProperty("soundPitch", Float.toString(soundPitch));
         try {
             Files.createDirectories(path.getParent());
