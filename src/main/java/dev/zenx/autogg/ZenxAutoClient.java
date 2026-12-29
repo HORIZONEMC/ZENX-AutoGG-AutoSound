@@ -7,13 +7,15 @@ import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
-import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.util.ActionResult;
 import org.lwjgl.glfw.GLFW;
 
 import java.nio.file.Path;
@@ -26,6 +28,10 @@ public class ZenxAutoClient implements ClientModInitializer {
     private static final AtomicBoolean GG_SENT = new AtomicBoolean(false);
     private static Path configPath;
     private static KeyBinding menuKey;
+    private static LivingEntity pendingHitTarget;
+    private static int pendingHitTicks;
+    private static int initialHurtTime;
+    private static float initialHealth;
 
     @Override
     public void onInitializeClient() {
@@ -85,15 +91,41 @@ public class ZenxAutoClient implements ClientModInitializer {
             }
         });
 
-        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> GG_SENT.set(false));
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+            GG_SENT.set(false);
+            pendingHitTarget = null;
+            pendingHitTicks = 0;
+        });
+
+        AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
+            MinecraftClient client = MinecraftClient.getInstance();
+            if (world.isClient && CONFIG.autoSound && player == client.player
+                    && !player.isSpectator() && entity instanceof LivingEntity livingTarget) {
+                pendingHitTarget = livingTarget;
+                initialHurtTime = livingTarget.hurtTime;
+                initialHealth = livingTarget.getHealth();
+                pendingHitTicks = 8;
+            }
+            return ActionResult.PASS;
+        });
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (menuKey.wasPressed()) {
                 if (client.currentScreen == null) client.setScreen(new ZenxSettingsScreen());
             }
-            if (CONFIG.autoSound && client.player != null && client.world != null
-                    && client.options.attackKey.wasPressed() && client.crosshairTarget instanceof EntityHitResult) {
-                client.world.playSound(client.player, client.player.getX(), client.player.getY(), client.player.getZ(),
-                        SoundEvents.UI_BUTTON_CLICK, SoundCategory.PLAYERS, 0.65f, CONFIG.soundPitch);
+
+            if (pendingHitTarget != null) {
+                boolean confirmedDamage = pendingHitTarget.isRemoved()
+                        || pendingHitTarget.getHealth() < initialHealth
+                        || pendingHitTarget.hurtTime > initialHurtTime;
+                if (CONFIG.autoSound && confirmedDamage && client.player != null && client.world != null) {
+                    client.world.playSound(client.player, client.player.getX(), client.player.getY(), client.player.getZ(),
+                            SoundEvents.ENTITY_PLAYER_ATTACK_STRONG, SoundCategory.PLAYERS, 0.75f, CONFIG.soundPitch);
+                    pendingHitTarget = null;
+                    pendingHitTicks = 0;
+                } else if (--pendingHitTicks <= 0) {
+                    pendingHitTarget = null;
+                }
             }
         });
         LOGGER.info("ZENX AutoGG + AutoSound initialized. Press V to open settings.");
