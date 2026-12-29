@@ -69,15 +69,17 @@ public class ZenxSettingsScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        renderBackground(context, mouseX, mouseY, delta);
-        context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 18, 0xFFFFFF);
-        int panelWidth = Math.min(190, (width - 36) / 2);
-        int leftX = width / 2 - panelWidth - 6;
-        int rightX = width / 2 + 6;
-        int top = Math.max(48, height / 4);
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal("AUTO GG"), leftX + panelWidth / 2, top - 16, 0xC58BFF);
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal("AUTO SOUND"), rightX + panelWidth / 2, top - 16, 0xC58BFF);
+        // Screen.render handles the background once. Calling renderBackground here as well
+        // can trigger the 1.21.11 "Can only blur once per frame" crash.
         super.render(context, mouseX, mouseY, delta);
+
+        context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 18, 0xFFFFFF);
+        int currentPanelWidth = Math.min(190, (width - 36) / 2);
+        int currentLeftX = width / 2 - currentPanelWidth - 6;
+        int currentRightX = width / 2 + 6;
+        int top = Math.max(48, height / 4);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal("AUTO GG"), currentLeftX + currentPanelWidth / 2, top - 16, 0xC58BFF);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal("AUTO SOUND"), currentRightX + currentPanelWidth / 2, top - 16, 0xC58BFF);
     }
 
     @Override
